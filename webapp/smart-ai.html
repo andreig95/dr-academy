@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DR Academy AI Search</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { 
+      text-align: center; 
+      margin-bottom: 30px;
+      background: linear-gradient(135deg, #58a6ff, #a371f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 15px 20px;
+      font-size: 18px;
+      border: 2px solid #30363d;
+      border-radius: 12px;
+      background: #161b22;
+      color: #e6edf3;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus { border-color: #58a6ff; }
+    input[type="text"]::placeholder { color: #6e7681; }
+    button {
+      padding: 15px 30px;
+      font-size: 16px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #238636, #2ea043);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ai-answer {
+      background: linear-gradient(135deg, #1a2332, #161b22);
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 30px;
+      display: none;
+    }
+    .ai-answer.visible { display: block; }
+    .ai-answer h3 {
+      color: #58a6ff;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ai-answer h3::before { content: '🤖'; }
+    .ai-answer .content {
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #6e7681;
+      display: none;
+    }
+    .loading.visible { display: block; }
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #30363d;
+      border-top-color: #58a6ff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .results { margin-top: 20px; }
+    .results h3 { margin-bottom: 15px; color: #8b949e; }
+    .result {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      transition: border-color 0.2s;
+    }
+    .result:hover { border-color: #58a6ff; }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .result-title {
+      font-weight: 600;
+      color: #58a6ff;
+      font-size: 16px;
+    }
+    .result-meta {
+      display: flex;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .result-meta span {
+      background: #30363d;
+      padding: 4px 10px;
+      border-radius: 20px;
+      color: #8b949e;
+    }
+    .result-meta .type-phd { background: #3d1f5c; color: #a371f7; }
+    .result-meta .type-live { background: #1f3d1f; color: #3fb950; }
+    .excerpt {
+      font-size: 14px;
+      color: #8b949e;
+      line-height: 1.6;
+      background: #0d1117;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-family: 'SF Mono', Monaco, monospace;
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .excerpt mark {
+      background: #634d00;
+      color: #f0c000;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+    .examples {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #6e7681;
+    }
+    .examples span {
+      display: inline-block;
+      margin: 5px;
+      padding: 8px 16px;
+      background: #21262d;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .examples span:hover { background: #30363d; color: #e6edf3; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎯 DR Academy AI Search</h1>
+    
+    <div class="search-box">
+      <input type="text" id="query" placeholder="Ask anything about DR trading..." autofocus>
+      <button id="searchBtn" onclick="search()">Search</button>
+    </div>
+    
+    <div class="examples">
+      Try: 
+      <span onclick="setQuery('How do I identify a squeeze model?')">squeeze model</span>
+      <span onclick="setQuery('What is the difference between ODR and RDR?')">ODR vs RDR</span>
+      <span onclick="setQuery('How do whips work in DR trading?')">whips</span>
+      <span onclick="setQuery('When should I avoid trading?')">when not to trade</span>
+      <span onclick="setQuery('Explain the goldfish entry')">goldfish entry</span>
+    </div>
+    
+    <div class="loading" id="loading">Searching and generating answer</div>
+    
+    <div class="ai-answer" id="aiAnswer">
+      <h3>AI Answer</h3>
+      <div class="content" id="answerContent"></div>
+    </div>
+    
+    <div class="results" id="results"></div>
+  </div>
+
+  <script>
+    const queryInput = document.getElementById('query');
+    const searchBtn = document.getElementById('searchBtn');
+    const loading = document.getElementById('loading');
+    const aiAnswer = document.getElementById('aiAnswer');
+    const answerContent = document.getElementById('answerContent');
+    const resultsDiv = document.getElementById('results');
+    
+    function setQuery(q) {
+      queryInput.value = q;
+      search();
+    }
+    
+    queryInput.addEventListener('keypress', e => {
+      if (e.key === 'Enter') search();
+    });
+    
+    async function search() {
+      const query = queryInput.value.trim();
+      if (!query) return;
+      
+      // Show loading
+      loading.classList.add('visible');
+      aiAnswer.classList.remove('visible');
+      resultsDiv.innerHTML = '';
+      searchBtn.disabled = true;
+      
+      try {
+        const res = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+        const data = await res.json();
+        
+        // Show AI answer
+        if (data.answer) {
+          answerContent.textContent = data.answer;
+          aiAnswer.classList.add('visible');
+        }
+        
+        // Show search results
+        if (data.results && data.results.length > 0) {
+          resultsDiv.innerHTML = `<h3>📚 Source Transcripts (${data.results.length} matches)</h3>`;
+          
+          for (const r of data.results) {
+            const typeClass = r.type === 'phd' ? 'type-phd' : 'type-live';
+            const excerpt = r.relevantSegments[0]?.context || '';
+            
+            // Highlight matched terms
+            let highlighted = excerpt;
+            for (const term of r.matchedTerms || []) {
+              const regex = new RegExp(`(${term})`, 'gi');
+              highlighted = highlighted.replace(regex, '<mark>$1</mark>');
+            }
+            
+            resultsDiv.innerHTML += `
+              <div class="result">
+                <div class="result-header">
+                  <div class="result-title">${r.title}</div>
+                  <div class="result-meta">
+                    <span class="${typeClass}">${r.type.toUpperCase()}</span>
+                    <span>${r.date}</span>
+                  </div>
+                </div>
+                <div class="excerpt">${highlighted}</div>
+              </div>
+            `;
+          }
+        }
+      } catch (err) {
+        resultsDiv.innerHTML = `<div style="color: #f85149;">Error: ${err.message}</div>`;
+      } finally {
+        loading.classList.remove('visible');
+        searchBtn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Large files (exceed GitHub 100MB limit)
+recordings/
+webapp/search-index.json
+
+# Node
+node_modules/
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

@@ -1,0 +1,30 @@
+{
+  "name": "dr-academy-search",
+  "version": "2.0.0",
+  "description": "DR Academy AI-powered transcript search webapp",
+  "main": "index.html",
+  "scripts": {
+    "build-index": "node build-index.js",
+    "generate-embeddings": "node generate-embeddings.js",
+    "start": "npx serve -l 3000 --no-clipboard",
+    "serve": "python3 -m http.server 8000",
+    "ai-server": "node ai-server.js"
+  },
+  "keywords": [
+    "dr-academy",
+    "search",
+    "transcripts",
+    "trading",
+    "ai",
+    "semantic-search"
+  ],
+  "author": "DR Academy",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.22.1"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0"
+  }
+}

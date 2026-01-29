@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DR Academy AI Search</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #1c2128;
+      --border: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --highlight: #ffd60a;
+      --success: #3fb950;
+      --danger: #f85149;
+      --ai-glow: #8b5cf6;
+      --ai-bg: linear-gradient(135deg, #1e1b4b, #312e81);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 20px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--ai-glow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+    }
+
+    .ai-badge-header {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 12px;
+      background: var(--ai-bg);
+      border: 1px solid var(--ai-glow);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--ai-glow);
+      font-weight: 600;
+    }
+
+    .search-section {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 30px;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 15px 50px 15px 20px;
+      font-size: 1.1rem;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      transition: border 0.2s;
+    }
+
+    #searchInput:focus {
+      outline: none;
+      border-color: var(--ai-glow);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      font-size: 1.5rem;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .filter-group label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    select, input[type="date"] {
+      padding: 10px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: var(--bg-tertiary);
+      border-radius: 8px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    /* AI Answer Box */
+    .ai-answer-box {
+      background: var(--ai-bg);
+      border: 2px solid var(--ai-glow);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+    }
+
+    .ai-answer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .ai-badge {
+      padding: 8px 16px;
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid var(--ai-glow);
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--ai-glow);
+    }
+
+    .ai-confidence {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .ai-answer-content {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 20px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--text-primary);
+      margin-bottom: 15px;
+    }
+
+    .source-ref {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--ai-glow);
+      color: white;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin: 0 2px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .source-ref:hover {
+      transform: scale(1.1);
+    }
+
+    .ai-sources {
+      margin-top: 15px;
+    }
+
+    .ai-sources summary {
+      cursor: pointer;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 6px;
+      color: var(--ai-glow);
+      transition: background 0.2s;
+    }
+
+    .ai-sources summary:hover {
+      background: rgba(139, 92, 246, 0.1);
+    }
+
+    .sources-list {
+      margin-top: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .source-item {
+      background: rgba(0, 0, 0, 0.3);
+      border-left: 3px solid var(--ai-glow);
+      padding: 12px;
+      border-radius: 6px;
+    }
+
+    .source-header {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .source-badge {
+      background: var(--ai-glow);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .source-title {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .source-timestamp {
+      font-family: 'Courier New', monospace;
+      color: var(--text-secondary);
+    }
+
+    .source-similarity {
+      margin-left: auto;
+      background: var(--success);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .source-text {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* Results */
+    .results-divider {
+      margin: 30px 0 20px;
+      padding: 15px;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .results-divider h3 {
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .result-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .result-card:hover {
+      border-color: var(--accent);
+      transform: translateX(5px);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .result-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .result-meta {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-type {
+      background: var(--accent);
+      color: var(--bg-primary);
+    }
+
+    .badge-date {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .badge-matches {
+      background: var(--highlight);
+      color: var(--bg-primary);
+    }
+
+    .topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 15px;
+    }
+
+    .topic-tag {
+      padding: 3px 8px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .matches {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match {
+      padding: 12px;
+      background: var(--bg-tertiary);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+    }
+
+    .match-timestamp {
+      font-family: 'Courier New', monospace;
+      color: var(--accent);
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .match-text {
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 5px;
+    }
+
+    .match-relevance {
+      font-size: 0.8rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .highlight {
+      background: var(--highlight);
+      color: var(--bg-primary);
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    .expand-btn {
+      margin-top: 10px;
+      padding: 8px 16px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .expand-btn:hover {
+      background: var(--accent);
+      color: var(--bg-primary);
+    }
+
+    .full-transcript {
+      margin-top: 15px;
+      padding: 15px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      max-height: 500px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .full-transcript.expanded {
+      display: block;
+    }
+
+    .transcript-segment {
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .transcript-segment:last-child {
+      border-bottom: none;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 50px;
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+    }
+
+    .spinner {
+      border: 4px solid var(--border);
+      border-top: 4px solid var(--ai-glow);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .no-results-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+    }
+
+    .no-results ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .no-results ul li {
+      padding: 8px;
+      background: var(--bg-tertiary);
+      margin: 8px 0;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent);
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 5px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      .filters {
+        grid-template-columns: 1fr;
+      }
+
+      .result-header, .ai-answer-header, .source-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .stats {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🤖 DR Academy AI Search</h1>
+      <p class="subtitle">Ask questions in natural language • Get AI-powered answers from M7's teachings</p>
+      <span class="ai-badge-header">Powered by GPT-4 + Semantic Search</span>
+    </header>
+
+    <div class="search-section">
+      <div class="search-box">
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Ask a question: How do I identify a squeeze model?"
+          autofocus
+        >
+        <span class="search-icon">🔍</span>
+      </div>
+
+      <div class="filters">
+        <div class="filter-group">
+          <label>Topic</label>
+          <select id="topicFilter">
+            <option value="">All Topics</option>
+            <option value="Backtesting">Backtesting (253)</option>
+            <option value="Chart Analysis & Price Action">Chart Analysis & Price Action (512)</option>
+            <option value="DR Methodology & Technical Concepts">DR Methodology (542)</option>
+            <option value="Data Analysis & Statistics">Data Analysis (549)</option>
+            <option value="Entry Models & Strategies">Entry Models (197)</option>
+            <option value="Live Trading Analysis">Live Trading (549)</option>
+            <option value="Markets & Instruments">Markets & Instruments (285)</option>
+            <option value="Models & Patterns">Models & Patterns (212)</option>
+            <option value="Performance & Mindset">Performance & Mindset (142)</option>
+            <option value="Risk Management & Trade Execution">Risk Management (513)</option>
+            <option value="Student Interaction & Q&A">Student Q&A (489)</option>
+            <option value="Technology & Tools">Technology & Tools (253)</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>Session Type</label>
+          <select id="sessionTypeFilter">
+            <option value="">All Sessions</option>
+            <option value="DR-LIVE">DR-LIVE (373)</option>
+            <option value="PhD">PhD (175)</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>From Date</label>
+          <input type="date" id="dateFrom" min="2023-06-01" max="2026-01-31">
+        </div>
+
+        <div class="filter-group">
+          <label>To Date</label>
+          <input type="date" id="dateTo" min="2023-06-01" max="2026-01-31">
+        </div>
+      </div>
+    </div>
+
+    <div class="stats" id="stats">
+      <div class="stat">
+        <div class="stat-value" id="totalResults">549</div>
+        <div class="stat-label">Total Transcripts</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="matchCount">0</div>
+        <div class="stat-label">Matching Results</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="segmentCount">0</div>
+        <div class="stat-label">Relevant Segments</div>
+      </div>
+    </div>
+
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      Loading search index...
+    </div>
+
+    <div id="results" class="results" style="display: none;"></div>
+  </div>
+
+  <script src="ai-app.js"></script>
+</body>
+</html>
